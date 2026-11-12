@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutGrid } from '@lucide/vue';
+import { BookOpen, FolderGit2, LayoutGrid, Package, Folders, Tag, SlidersHorizontal, ShoppingCart, Users } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -14,14 +14,59 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
+import admin from '@/routes/admin';
+import { dashboard } from '@/routes/admin';
 import type { NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
+const mainNavGroups = [
     {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
+        items: [
+            {
+                title: 'Dashboard',
+                href: dashboard(),
+                icon: LayoutGrid,
+            },
+        ],
+    },
+    {
+        title: 'Catalog',
+        items: [
+            {
+                title: 'Products',
+                href: admin.products.index(),
+                icon: Package,
+            },
+            {
+                title: 'Categories',
+                href: admin.categories.index(),
+                icon: Folders,
+            },
+            {
+                title: 'Brands',
+                href: admin.brands.index(),
+                icon: Tag,
+            },
+            {
+                title: 'Attributes',
+                href: admin.attributes.index(),
+                icon: SlidersHorizontal,
+            },
+        ],
+    },
+    {
+        title: 'Management',
+        items: [
+            {
+                title: 'Orders',
+                href: admin.orders.index(),
+                icon: ShoppingCart,
+            },
+            {
+                title: 'Customers',
+                href: admin.customers.index(),
+                icon: Users,
+            },
+        ],
     },
 ];
 
@@ -53,8 +98,8 @@ const footerNavItems: NavItem[] = [
             </SidebarMenu>
         </SidebarHeader>
 
-        <SidebarContent>
-            <NavMain :items="mainNavItems" />
+        <SidebarContent class="pt-5">
+            <NavMain :groups="mainNavGroups" />
         </SidebarContent>
 
         <SidebarFooter>
