@@ -40,7 +40,7 @@ class FortifyServiceProvider extends ServiceProvider
                 $user = $request->user();
 
                 return match ($user->role) {
-                    'admin' => to_route('dashboard'),
+                    'admin' => to_route('admin.dashboard'),
                     default => to_route('home'),
                 };
             }
