@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Brands;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -13,7 +14,14 @@ class BrandsController extends Controller
      */
     public function index()
     {
-        return Inertia::render('admin/Brands/Index');
+        $brands = Brands::query()
+            ->orderBy('name')
+            ->paginate(9)
+            ->withQueryString();
+
+        return Inertia::render('admin/Brands/Index', [
+            'brands' => $brands,
+        ]);
     }
 
     /**

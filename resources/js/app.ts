@@ -1,4 +1,6 @@
 import { createInertiaApp } from '@inertiajs/vue3';
+import PrimeVue from 'primevue/config';
+import Aura from '@primeuix/themes/aura';
 import { initializeTheme } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
@@ -22,6 +24,12 @@ void createInertiaApp({
         }
     },
     withApp: (app) => {
+        app.use(PrimeVue, {
+            theme: {
+                preset: Aura,
+            },
+        });
+
         app.directive('focus', {
             mounted: (el: HTMLElement, shouldFocus) => {
                 if (shouldFocus.value !== false) {
