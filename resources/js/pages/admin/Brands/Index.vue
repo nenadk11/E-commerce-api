@@ -6,6 +6,9 @@ import DataTable from 'primevue/datatable';
 import Column from 'primevue/column';
 import { Pagination } from '@/types/pagination';
 import { usePagination } from '@/composables/usePagination';
+import Button from 'primevue/button';
+import 'primeicons/primeicons.css'
+import { Link } from '@inertiajs/vue3';
 
 const { onPageChange } = usePagination(admin.brands.index().url);
 
@@ -37,19 +40,26 @@ defineProps<{
             paginator
             lazy
             :first="(brands.current_page - 1) * brands.per_page"
-            :rows="9"
+            :rows="8"
             :totalRecords="brands.total"
             @page="onPageChange"
-            tableStyle="min-width: 50rem"
             class="text-sm"
         >
-            <Column header="#">
+            <template #header>
+                <div class="pl-3">
+                    <Link :href="admin.brands.create().url">
+                        <Button icon="pi pi-plus" size="small" label="Add Brand" />
+                    </Link>
+                </div>
+            </template>
+
+            <Column header="#" >
                 <template #body="{ index }">
                     {{ (brands.current_page - 1) * brands.per_page + index + 1 }}
                 </template>
             </Column>
-            
-            <Column header="Logo">
+
+            <Column header="Logo" >
                 <template #body="{ data }">
                     <img
                         v-if="data.logo_path"
