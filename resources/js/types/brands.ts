@@ -5,3 +5,9 @@ export interface Brand {
     logo_path: string | null;
     created_at: string;
 }
+
+export interface BrandFormData {
+    name: string;
+    slug: string;
+    logo: File | null;
+}

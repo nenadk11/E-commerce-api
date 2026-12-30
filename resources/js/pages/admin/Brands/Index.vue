@@ -8,7 +8,9 @@ import { Pagination } from '@/types/pagination';
 import { usePagination } from '@/composables/usePagination';
 import Button from 'primevue/button';
 import 'primeicons/primeicons.css'
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
+import { useConfirm } from 'primevue/useconfirm';
+import ConfirmDialog from 'primevue/confirmdialog';
 
 const { onPageChange } = usePagination(admin.brands.index().url);
 
@@ -23,12 +25,35 @@ defineOptions({
     },
 });
 
+const confirm = useConfirm();
+
+function deleteBrand(id: number) {
+    confirm.require({
+        message: 'Are you sure you want to delete this brand?',
+        header: 'Delete Brand',
+        icon: 'pi pi-exclamation-triangle',
+        rejectProps: {
+            label: 'Cancel',
+            severity: 'secondary',
+            outlined: true,
+        },
+        acceptProps: {
+            label: 'Delete',
+            severity: 'danger',
+        },
+        accept: () => {
+            router.delete(admin.brands.destroy(id).url);
+        },
+    });
+}
+
 defineProps<{
     brands: Pagination<Brand>;
 }>();
 </script>
 
 <template>
+    <ConfirmDialog />
     <Head title="Brands" />
 
     <div
@@ -86,8 +111,28 @@ defineProps<{
 
             <Column header="Actions">
                 <template #body="{ data }">
-                    {{ data.id }}
-                    <!-- Edit / Delete -->
+                    <div class="flex items-center gap-2">
+
+                        <Link :href="admin.brands.edit(data.id).url">
+                            <Button
+                                icon="pi pi-pencil"
+                                text
+                                rounded
+                                size="small"
+                                v-tooltip.top="'Edit Brand'"
+                            />
+                        </Link>
+
+                        <Button
+                            icon="pi pi-trash"
+                            severity="danger"
+                            text
+                            rounded
+                            size="small"
+                            v-tooltip.top="'Delete Brand'"
+                            @click="deleteBrand(data.id)"
+                        />
+                    </div>
                 </template>
             </Column>
         </DataTable>

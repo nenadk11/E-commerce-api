@@ -6,6 +6,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
+import ConfirmationService from 'primevue/confirmationservice';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -29,6 +30,8 @@ void createInertiaApp({
                 preset: Aura,
             },
         });
+
+        app.use(ConfirmationService);
 
         app.directive('focus', {
             mounted: (el: HTMLElement, shouldFocus) => {
