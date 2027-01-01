@@ -103,9 +103,9 @@ defineProps<{
             </Column>
 
             <Column field="name" header="Name" />
-            <Column header="Added">
+            <Column header="Last Updated">
                 <template #body="{ data }">
-                    {{ new Date(data.created_at).toLocaleDateString('sr-RS') }}
+                    {{ new Date(data.updated_at).toLocaleDateString('sr-RS') }}
                 </template>
             </Column>
 
