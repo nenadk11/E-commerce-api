@@ -11,6 +11,10 @@ import 'primeicons/primeicons.css'
 import { Link, router } from '@inertiajs/vue3';
 import { useConfirm } from 'primevue/useconfirm';
 import ConfirmDialog from 'primevue/confirmdialog';
+import InputText from 'primevue/inputtext';
+import { ref, watch, onBeforeUnmount } from 'vue';
+import IconField from 'primevue/iconfield';
+import InputIcon from 'primevue/inputicon';
 
 const { onPageChange } = usePagination(admin.brands.index().url);
 
@@ -25,7 +29,37 @@ defineOptions({
     },
 });
 
+const props = defineProps<{
+    brands: Pagination<Brand>;
+    search: string | null;
+}>();
+
 const confirm = useConfirm();
+
+const search = ref(props.search ?? '');
+
+let searchTimeout: ReturnType<typeof setTimeout>;
+
+watch(search, (value) => {
+    clearTimeout(searchTimeout);
+
+    searchTimeout = setTimeout(() => {
+        router.get(
+            admin.brands.index().url,
+            {
+                search: value || undefined,
+                page: 1,
+            },
+            {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            },
+        );
+    }, 300);
+});
+
+onBeforeUnmount(() => clearTimeout(searchTimeout));
 
 function deleteBrand(id: number) {
     confirm.require({
@@ -46,10 +80,6 @@ function deleteBrand(id: number) {
         },
     });
 }
-
-defineProps<{
-    brands: Pagination<Brand>;
-}>();
 </script>
 
 <template>
@@ -71,10 +101,33 @@ defineProps<{
             class="text-sm"
         >
             <template #header>
-                <div class="pl-3">
+                <div class="flex items-center justify-between gap-4 px-3">
+                    <IconField>
+                        <InputIcon class="pi pi-search" />
+                        <InputText
+                            v-model="search"
+                            placeholder="Search brands..."
+                            size="small"
+                            class="w-64"
+                        />
+                    </IconField>
+
                     <Link :href="admin.brands.create().url">
-                        <Button icon="pi pi-plus" size="small" label="Add Brand" />
+                        <Button
+                            icon="pi pi-plus"
+                            size="small"
+                            label="Add New"
+                        />
                     </Link>
+                </div>
+            </template>
+
+            <template #empty>
+                <div class="flex flex-col items-center justify-center gap-2 py-8">
+                    <i class="pi pi-search-minus text-2xl text-muted-color"></i>
+                    <span class="text-medium text-muted-color">
+                        No brands match your search "{{ search }}".
+                    </span>
                 </div>
             </template>
 

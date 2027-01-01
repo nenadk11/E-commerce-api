@@ -5,24 +5,32 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Brands;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Illuminate\Support\Facades\Storage;
-use RuntimeException;
 use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use RuntimeException;
 
 class BrandsController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $brands = Brands::latest('id')
+
+        $search = $request->input('search');
+
+        $brands = Brands::query()
+            ->when($search, function ($query, $search): void {
+                $query->where('name', 'ilike', "%{$search}%");
+            })
+            ->latest('id')
             ->paginate(8)
             ->withQueryString();
 
         return Inertia::render('admin/Brands/Index', [
             'brands' => $brands,
+            'search' => $search,
         ]);
     }
 
@@ -39,7 +47,7 @@ class BrandsController extends Controller
      */
     public function store(Request $request)
     {
-         $validated = $request->validate([
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:brands,slug'],
             'logo' => [
@@ -53,7 +61,7 @@ class BrandsController extends Controller
         if ($request->hasFile('logo')) {
             $file = $request->file('logo');
 
-            $path = 'brands/' . $file->hashName();
+            $path = 'brands/'.$file->hashName();
 
             $stream = fopen($file->getPathname(), 'r');
 
@@ -123,11 +131,11 @@ class BrandsController extends Controller
             ],
         ]);
 
-        //Handle logo upload and deletion of old logo if exists
+        // Handle logo upload and deletion of old logo if exists
         if ($request->hasFile('logo')) {
             $file = $request->file('logo');
 
-            $path = 'brands/' . $file->hashName();
+            $path = 'brands/'.$file->hashName();
 
             $stream = fopen($file->getPathname(), 'r');
 
@@ -165,14 +173,14 @@ class BrandsController extends Controller
      */
     public function destroy(Brands $brand)
     {
-            if ($brand->logo_path) {
-                Storage::disk('public')->delete($brand->logo_path);
-            }
+        if ($brand->logo_path) {
+            Storage::disk('public')->delete($brand->logo_path);
+        }
 
-            $brand->delete();
+        $brand->delete();
 
-            return to_route('admin.brands.index')
-                ->with('success', 'Brand deleted successfully.');
+        return to_route('admin.brands.index')
+            ->with('success', 'Brand deleted successfully.');
 
     }
 }
