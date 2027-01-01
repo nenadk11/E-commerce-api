@@ -17,8 +17,7 @@ class BrandsController extends Controller
      */
     public function index()
     {
-        $brands = Brands::query()
-            ->orderBy('name')
+        $brands = Brands::latest('id')
             ->paginate(8)
             ->withQueryString();
 
